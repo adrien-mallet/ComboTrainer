@@ -10,6 +10,9 @@ let stepIdx = 0;
 let cleared = new Set();
 let totalCleared = 0;
 
+/* combo list accordion state */
+let expandedChars = new Set();
+
 /* input buffer for motion detection */
 let dirBuffer = [];
 const DIR_WINDOW = 700;
@@ -88,7 +91,7 @@ function buildGameTabs(){
     const b=document.createElement('div');
     b.className='game-tab'+(k===curGameKey?' active':'');
     b.textContent=g.name;
-    b.onclick=()=>{ curGameKey=k; buildGameTabs(); buildList(); clearStage(); buildKeymap(); };
+    b.onclick=()=>{ curGameKey=k; expandedChars=new Set(); buildGameTabs(); buildList(); clearStage(); buildKeymap(); };
     c.appendChild(b);
   });
 }
@@ -100,25 +103,52 @@ function buildList(){
   document.getElementById('listTitle').textContent=g.name.toUpperCase();
   document.getElementById('listCount').textContent=g.combos.length;
   const list=document.getElementById('comboList'); list.innerHTML='';
-  g.combos.forEach((combo)=>{
-    const it=document.createElement('div');
-    const ck=comboKey(curGameKey,combo);
-    it.className='combo-item'+(cleared.has(ck)?' cleared':'');
-    it.innerHTML=`
-      <div class="combo-char">${combo.char}</div>
-      <div class="combo-name">${combo.name}</div>
-      <div class="combo-meta">
-        <span class="chip diff${combo.diff}">${['','EASY','MED','HARD'][combo.diff]}</span>
-        <span class="chip dmg">${combo.dmg}</span>
-        <span class="chip" style="background:var(--panel2);color:var(--dim)">${combo.steps.length} STEPS</span>
-      </div>
-      <div class="done">✔</div>`;
-    it.onclick=()=>{ selectCombo(combo,it); };
-    list.appendChild(it);
+
+  // group combos by character
+  const groups=[], charIdx={};
+  g.combos.forEach(combo=>{
+    if(charIdx[combo.char]===undefined){ charIdx[combo.char]=groups.length; groups.push({char:combo.char,combos:[]}); }
+    groups[charIdx[combo.char]].combos.push(combo);
+  });
+
+
+  groups.forEach(({char,combos:cs})=>{
+    const isOpen=expandedChars.has(char);
+    const clearedN=cs.filter(c=>cleared.has(comboKey(curGameKey,c))).length;
+    const allDone=clearedN===cs.length;
+
+    const hdr=document.createElement('div');
+    hdr.className='char-header'+(isOpen?' open':'');
+    hdr.innerHTML=`
+      <div class="char-arrow">${isOpen?'▼':'▶'}</div>
+      <div class="char-name">${char}</div>
+      <div class="char-badge">${allDone?`<span class="char-done">✔</span>`:clearedN>0?`<span class="char-prog">${clearedN}/${cs.length}</span>`:`<span class="char-count">${cs.length}</span>`}</div>`;
+    hdr.onclick=()=>{ const wasOpen=expandedChars.has(char); expandedChars.clear(); if(!wasOpen) expandedChars.add(char); buildList(); };
+    list.appendChild(hdr);
+
+    const section=document.createElement('div');
+    section.className='char-combos'+(isOpen?' open':'');
+    cs.forEach(combo=>{
+      const ck=comboKey(curGameKey,combo);
+      const it=document.createElement('div');
+      it.className='combo-item'+(cleared.has(ck)?' cleared':'')+(curCombo===combo?' sel':'');
+      it.innerHTML=`
+        <div class="combo-name">${combo.name}</div>
+        <div class="combo-meta">
+          <span class="chip diff${combo.diff}">${['','EASY','MED','HARD'][combo.diff]}</span>
+          <span class="chip dmg">${combo.dmg}</span>
+          <span class="chip" style="background:var(--panel2);color:var(--dim)">${combo.steps.length} STEPS</span>
+        </div>
+        <div class="done">✔</div>`;
+      it.onclick=()=>{ selectCombo(combo,it); };
+      section.appendChild(it);
+    });
+    list.appendChild(section);
   });
 }
 
 function selectCombo(combo,el){
+  expandedChars.clear(); expandedChars.add(combo.char);
   document.querySelectorAll('.combo-item').forEach(x=>x.classList.remove('sel'));
   if(el) el.classList.add('sel');
   curCombo=combo; active=false; stepIdx=0;

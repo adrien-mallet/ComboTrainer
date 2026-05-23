@@ -75,15 +75,34 @@ header{
 .combo-list{max-height:560px;overflow-y:auto}
 .combo-list::-webkit-scrollbar{width:8px}
 .combo-list::-webkit-scrollbar-thumb{background:var(--panel2);border-radius:4px}
+
+/* character accordion header */
+.char-header{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;
+  cursor:pointer;border-bottom:1px solid var(--line);transition:.12s;
+  background:var(--panel);position:sticky;top:0;z-index:1;
+}
+.char-header:hover{background:var(--panel2)}
+.char-header.open{border-left:3px solid var(--hot);padding-left:13px}
+.char-arrow{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--dim);width:10px;flex-shrink:0}
+.char-name{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:1px;color:var(--ink);flex:1;line-height:1}
+.char-badge{font-family:'JetBrains Mono',monospace;font-size:10px}
+.char-count{color:var(--dim)}
+.char-prog{color:var(--gold)}
+.char-done{color:var(--ok)}
+
+/* collapsible combos section */
+.char-combos{display:none}
+.char-combos.open{display:block}
+
 .combo-item{
-  padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:.12s;
+  padding:10px 16px 10px 28px;border-bottom:1px solid var(--line);cursor:pointer;transition:.12s;
   position:relative;
 }
 .combo-item:hover{background:var(--panel2)}
 .combo-item.sel{background:var(--panel2)}
 .combo-item.sel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--hot)}
-.combo-char{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1px;color:var(--ink)}
-.combo-name{font-family:'Oswald',sans-serif;font-size:13px;color:var(--dim);font-weight:300}
+.combo-name{font-family:'Oswald',sans-serif;font-size:13px;color:var(--ink);font-weight:400}
 .combo-meta{display:flex;gap:7px;margin-top:5px}
 .chip{
   font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.5px;padding:2px 6px;
