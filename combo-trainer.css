@@ -132,6 +132,8 @@ header{
 .token .arrow{color:var(--dim);font-size:18px}
 .token .charge-bar-wrap{width:46px;height:3px;background:var(--panel2);border-radius:2px;margin-top:2px;overflow:hidden}
 .token .charge-bar{height:100%;width:0%;background:var(--gold);border-radius:2px;transition:width .04s linear}
+.token .link-bar-wrap{width:46px;height:3px;background:var(--panel2);border-radius:2px;margin-top:2px;overflow:hidden}
+.token .link-bar{height:100%;width:100%;background:var(--cyan);border-radius:2px;transition:width .04s linear,background .1s}
 .sep{color:var(--dim);font-size:20px;align-self:center;font-family:'JetBrains Mono',monospace}
 
 /* CONTROLS */

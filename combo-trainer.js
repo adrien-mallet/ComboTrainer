@@ -24,6 +24,9 @@ const DIRKEYS = {
 const dirKeyDownTime = {};
 let chargeHoldMs = 500;
 
+/* link timing */
+let lastStepTime = 0;
+
 /* ============================================================
    NUMPAD / MOTION ENGINE
    ============================================================ */
@@ -133,7 +136,8 @@ function buildTokenHTML(s, g){
   const bc = g.btnColors && s.btn ? g.btnColors[s.btn] : null;
   const dirGlyph = s.dir ? glyphForDir(s.dir) : '';
   const btnShort = bc ? (bc.short||s.btn) : s.btn;
-  const charge = s.hold ? '<div class="charge-bar-wrap"><div class="charge-bar"></div></div>' : '';
+  const charge  = s.hold   ? '<div class="charge-bar-wrap"><div class="charge-bar"></div></div>' : '';
+  const linkBar = s.maxMs !== undefined ? '<div class="link-bar-wrap"><div class="link-bar"></div></div>' : '';
   let glyphHtml;
   if(s.dir && s.btn){
     const ballStyle = bc
@@ -149,7 +153,7 @@ function buildTokenHTML(s, g){
   } else {
     glyphHtml = `<div class="glyph" style="font-size:${dirGlyph.length>4?'14px':'20px'}">${dirGlyph}</div>`;
   }
-  return `${glyphHtml}<div class="lbl">${s.label||''}</div>${charge}`;
+  return `${glyphHtml}<div class="lbl">${s.label||''}</div>${charge}${linkBar}`;
 }
 
 function renderNotation(){
@@ -246,8 +250,14 @@ function tryAdvance(pressedBtn){
     ok = (step.btn===pressedBtn);
     if(!ok) wrongBtn=true;
   }
-  if(ok){ advanceStep(); }
-  else if(wrongBtn){ flashFail(); }
+  if(ok){
+    if(checkStepTiming(step)==='early'){
+      setBig('TROP TÔT','fail','Attends encore...');
+      setTimeout(()=>{ if(active) setBig('GO!','go','Exécute → '+(curCombo.steps[stepIdx].label||'')); },400);
+      return;
+    }
+    advanceStep();
+  } else if(wrongBtn){ flashFail(); }
 }
 
 /* charge detection */
@@ -274,12 +284,24 @@ function tickCharge(){
 function checkDirOnlyStep(){
   if(!active||!curCombo) return;
   const step=curCombo.steps[stepIdx];
-  if(step.dir&&!step.btn&&!step.hold){
-    if(motionMatched(step.dir)) advanceStep();
+  if(step.dir&&!step.btn&&!step.hold&&motionMatched(step.dir)){
+    if(checkStepTiming(step)==='early'){
+      setBig('TROP TÔT','fail','Attends encore...');
+      setTimeout(()=>{ if(active) setBig('GO!','go','Exécute → '+(step.label||'')); },400);
+      return;
+    }
+    advanceStep();
   }
 }
 
+/* Returns 'early'|'ok' based on minMs. maxMs is enforced by tickTiming (RAF). */
+function checkStepTiming(step){
+  if(step.minMs === undefined) return 'ok';
+  return (performance.now() - lastStepTime) < step.minMs ? 'early' : 'ok';
+}
+
 function advanceStep(){
+  lastStepTime = performance.now();
   stepIdx++;
   document.getElementById('hitN').textContent=stepIdx;
   highlightStep();
@@ -304,19 +326,32 @@ function finishCombo(){
   setTimeout(()=>{ if(curCombo) document.getElementById('hitN').textContent=curCombo.steps.length; },10);
 }
 
-function flashFail(){
+function flashFail(msg='MISS!', hint='Mauvais input — recommence'){
   doFlash('fail');
-  setBig('MISS!','fail','Mauvais input — recommence');
-  active=false; stepIdx=0;
+  setBig(msg,'fail',hint);
+  active=false; stepIdx=0; lastStepTime=0;
   document.getElementById('hitN').textContent=0;
   highlightStep();
   setTimeout(()=>{
     if(!active && curCombo){
       active=true; stepIdx=0; dirBuffer=[]; lastNumpad=5;
+      lastStepTime=performance.now();
       highlightStep();
       setBig('GO!','go','Exécute → '+(curCombo.steps[0].label||''));
     }
   }, 900);
+}
+
+/* Vérifie chaque frame si la fenêtre maxMs du step courant est dépassée. */
+function tickTiming(){
+  if(!active||!curCombo) return;
+  const step=curCombo.steps[stepIdx];
+  if(!step||step.maxMs===undefined) return;
+  const elapsed=performance.now()-lastStepTime;
+  const pct=Math.max(0,(1-elapsed/step.maxMs)*100);
+  const bar=document.querySelector('.token.cur .link-bar');
+  if(bar){ bar.style.width=pct+'%'; bar.style.background=pct<25?'var(--bad)':'var(--cyan)'; }
+  if(elapsed>step.maxMs) flashFail('TROP LENT','Fenêtre dépassée — recommence');
 }
 
 function doFlash(type){
@@ -331,13 +366,15 @@ function doFlash(type){
 document.getElementById('startBtn').onclick=()=>{
   if(!curCombo){ setBig('PICK ONE','idle','← Sélectionne d\'abord un combo'); return; }
   active=true; stepIdx=0; dirBuffer=[]; lastNumpad=5;
+  lastStepTime=performance.now();
   document.getElementById('hitN').textContent=0;
   highlightStep();
   setBig('GO!','go','Exécute → '+(curCombo.steps[0].label||''));
 };
 document.getElementById('resetBtn').onclick=()=>{
   if(!curCombo) return;
-  active=false; stepIdx=0; document.getElementById('hitN').textContent=0;
+  active=false; stepIdx=0; lastStepTime=0;
+  document.getElementById('hitN').textContent=0;
   highlightStep(); setBig('READY','idle','Clique Démarrer pour réessayer');
 };
 
@@ -402,6 +439,7 @@ function pollGamepad(){
     }
   }
   tickCharge();
+  tickTiming();
   requestAnimationFrame(pollGamepad);
 }
 
