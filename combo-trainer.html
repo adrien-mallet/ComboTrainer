@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRAME // Combo Trainer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;700;800&family=Oswald:wght@300;500;700&display=swap');
+
+:root{
+  --bg:#0a0a0f;
+  --panel:#12121c;
+  --panel2:#1a1a28;
+  --ink:#e8e8f0;
+  --dim:#6a6a85;
+  --acid:#c8ff00;
+  --hot:#ff2d6f;
+  --cyan:#00e5ff;
+  --gold:#ffb700;
+  --ok:#39ff88;
+  --bad:#ff3b3b;
+  --line:rgba(255,255,255,.07);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(255,45,111,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(0,229,255,.08), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:'Oswald',sans-serif;
+  min-height:100%;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px);
+  mix-blend-mode:overlay;opacity:.5;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 80px;position:relative;z-index:2}
+
+/* HEADER */
+header{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  padding:30px 0 18px;border-bottom:2px solid var(--line);margin-bottom:22px;
+  flex-wrap:wrap;gap:14px;
+}
+.brand{display:flex;align-items:baseline;gap:14px}
+.logo{
+  font-family:'Bebas Neue',sans-serif;font-size:60px;line-height:.8;letter-spacing:2px;
+  color:var(--ink);position:relative;
+}
+.logo b{color:var(--acid)}
+.logo .slash{color:var(--hot);margin:0 2px}
+.tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:3px;text-transform:uppercase}
+.statusline{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);text-align:right;line-height:1.7}
+.statusline .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:middle}
+.statusline .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+/* GAME TABS */
+.games{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.game-tab{
+  font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:1px;
+  padding:9px 15px;border:1px solid var(--line);background:var(--panel);color:var(--dim);
+  cursor:pointer;text-transform:uppercase;transition:.15s;border-radius:2px;
+}
+.game-tab:hover{color:var(--ink);border-color:var(--dim)}
+.game-tab.active{background:var(--acid);color:#0a0a0f;border-color:var(--acid)}
+
+/* LAYOUT */
+.grid{display:grid;grid-template-columns:300px 1fr;gap:18px}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+
+/* COMBO LIST */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.panel-hd{
+  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--dim);
+  text-transform:uppercase;padding:13px 16px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.combo-list{max-height:560px;overflow-y:auto}
+.combo-list::-webkit-scrollbar{width:8px}
+.combo-list::-webkit-scrollbar-thumb{background:var(--panel2);border-radius:4px}
+.combo-item{
+  padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:.12s;
+  position:relative;
+}
+.combo-item:hover{background:var(--panel2)}
+.combo-item.sel{background:var(--panel2)}
+.combo-item.sel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--hot)}
+.combo-char{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1px;color:var(--ink)}
+.combo-name{font-family:'Oswald',sans-serif;font-size:13px;color:var(--dim);font-weight:300}
+.combo-meta{display:flex;gap:7px;margin-top:5px}
+.chip{
+  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.5px;padding:2px 6px;
+  border-radius:2px;text-transform:uppercase;font-weight:700;
+}
+.chip.diff1{background:rgba(57,255,136,.15);color:var(--ok)}
+.chip.diff2{background:rgba(255,183,0,.15);color:var(--gold)}
+.chip.diff3{background:rgba(255,45,111,.18);color:var(--hot)}
+.chip.dmg{background:rgba(0,229,255,.13);color:var(--cyan)}
+.combo-item .done{position:absolute;right:14px;top:14px;color:var(--ok);font-size:14px;display:none}
+.combo-item.cleared .done{display:block}
+
+/* STAGE */
+.stage{display:flex;flex-direction:column;gap:18px}
+.now{padding:20px 22px}
+.now .meta-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
+.now h2{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:1.5px;line-height:.95}
+.now .sub{font-family:'Oswald',sans-serif;color:var(--dim);font-weight:300;font-size:15px;margin-top:2px}
+.now .game-badge{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--cyan);text-transform:uppercase;border:1px solid rgba(0,229,255,.3);padding:4px 8px;border-radius:2px}
+
+/* INPUT NOTATION STRIP */
+.notation{
+  display:flex;gap:6px;flex-wrap:wrap;margin-top:20px;padding:18px;background:var(--bg);
+  border:1px solid var(--line);border-radius:4px;align-items:center;min-height:90px;
+}
+.token{
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-width:54px;
+  border-radius:4px;transition:.15s;position:relative;
+}
+.token .glyph{
+  font-family:'JetBrains Mono',monospace;font-weight:800;font-size:22px;color:var(--ink);
+  width:46px;height:46px;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--line);border-radius:6px;background:var(--panel);
+}
+.token .lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:.5px;text-transform:uppercase}
+.token.cur .glyph{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,183,0,.2);color:var(--gold)}
+.token.cur{transform:translateY(-3px)}
+.token.hit .glyph{border-color:var(--ok);background:rgba(57,255,136,.12);color:var(--ok)}
+.token .arrow{color:var(--dim);font-size:18px}
+.token .charge-bar-wrap{width:46px;height:3px;background:var(--panel2);border-radius:2px;margin-top:2px;overflow:hidden}
+.token .charge-bar{height:100%;width:0%;background:var(--gold);border-radius:2px;transition:width .04s linear}
+.sep{color:var(--dim);font-size:20px;align-self:center;font-family:'JetBrains Mono',monospace}
+
+/* CONTROLS */
+.controls{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
+.btn{
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:1px;
+  padding:11px 18px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  cursor:pointer;text-transform:uppercase;border-radius:3px;transition:.15s;
+}
+.btn:hover{border-color:var(--dim)}
+.btn.primary{background:var(--acid);color:#0a0a0f;border-color:var(--acid)}
+.btn.primary:hover{filter:brightness(1.1)}
+
+/* LIVE FEEDBACK */
+.live{display:grid;grid-template-columns:1fr 280px;gap:18px}
+@media(max-width:880px){.live{grid-template-columns:1fr}}
+.readout{padding:20px 22px;min-height:170px;position:relative;overflow:hidden}
+.readout .big{
+  font-family:'Bebas Neue',sans-serif;font-size:64px;letter-spacing:2px;line-height:.9;
+  transition:.1s;
+}
+.readout .big.idle{color:var(--dim)}
+.readout .big.go{color:var(--gold)}
+.readout .big.win{color:var(--ok);text-shadow:0 0 24px rgba(57,255,136,.5)}
+.readout .big.fail{color:var(--bad)}
+.readout .hint{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim);margin-top:8px;letter-spacing:.5px}
+.combo-counter{
+  position:absolute;right:22px;top:18px;font-family:'Bebas Neue',sans-serif;
+  font-size:80px;color:var(--panel2);line-height:.8;
+}
+.combo-counter b{color:var(--hot)}
+
+/* INPUT HISTORY */
+.history{padding:16px}
+.history .hd{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-bottom:12px}
+.hist-row{display:flex;gap:5px;flex-wrap:wrap;min-height:120px;align-content:flex-start}
+.hist-glyph{
+  font-family:'JetBrains Mono',monospace;font-weight:800;font-size:14px;
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);
+  animation:pop .2s ease-out;
+}
+.hist-glyph.g-dir{color:var(--cyan)}
+.hist-glyph.g-btn{color:var(--hot)}
+@keyframes pop{from{transform:scale(1.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* KEYMAP */
+.keymap{padding:18px 22px}
+.keymap .hd{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-bottom:14px}
+.kmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.km{display:flex;align-items:center;gap:9px;font-family:'JetBrains Mono',monospace;font-size:12px}
+.km kbd{
+  background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;
+  padding:3px 8px;font-weight:700;color:var(--gold);min-width:26px;text-align:center;
+}
+.km span{color:var(--dim)}
+.km b{color:var(--ink);font-weight:700}
+
+.foot{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);text-align:center;margin-top:30px;line-height:1.8}
+.foot a{color:var(--cyan);text-decoration:none}
+
+/* numpad helper visual */
+.np-ref{display:inline-grid;grid-template-columns:repeat(3,16px);gap:2px;vertical-align:middle;margin:0 4px}
+.np-ref i{width:16px;height:16px;background:var(--panel2);border:1px solid var(--line);border-radius:2px;font-style:normal;font-size:9px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-family:'JetBrains Mono',monospace}
+
+.flash{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:0}
+.flash.win{background:radial-gradient(circle,rgba(57,255,136,.25),transparent 60%);animation:fl .5s}
+.flash.fail{background:radial-gradient(circle,rgba(255,59,59,.25),transparent 60%);animation:fl .4s}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div class="flash" id="flash"></div>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">FR<b>A</b>M<span class="slash">/</span><b>E</b></div>
+      <div class="tag">combo<br>trainer</div>
+    </div>
+    <div class="statusline">
+      <div><span class="dot" id="padDot"></span><span id="padTxt">NO GAMEPAD — USE KEYBOARD</span></div>
+      <div id="clearedTxt">CLEARED: 0</div>
+    </div>
+  </header>
+
+  <div class="games" id="games"></div>
+
+  <div class="grid">
+    <!-- LEFT: combo list -->
+    <div class="panel">
+      <div class="panel-hd"><span id="listTitle">COMBOS</span><span id="listCount">0</span></div>
+      <div class="combo-list" id="comboList"></div>
+    </div>
+
+    <!-- RIGHT: stage -->
+    <div class="stage">
+      <div class="panel now">
+        <div class="meta-top">
+          <div>
+            <h2 id="curChar">—</h2>
+            <div class="sub" id="curName">Sélectionne un combo à gauche</div>
+          </div>
+          <div class="game-badge" id="curGame">—</div>
+        </div>
+        <div class="notation" id="notation"></div>
+        <div class="controls">
+          <button class="btn primary" id="startBtn">▶ Démarrer</button>
+          <button class="btn" id="resetBtn">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="live">
+        <div class="panel readout">
+          <div class="combo-counter"><b id="hitN">0</b>/<span id="totN">0</span></div>
+          <div class="big idle" id="bigText">READY</div>
+          <div class="hint" id="hintText">Choisis un combo puis clique Démarrer</div>
+        </div>
+        <div class="panel history">
+          <div class="hd">// input feed</div>
+          <div class="hist-row" id="histRow"></div>
+        </div>
+      </div>
+
+      <div class="panel keymap">
+        <div class="hd">// keyboard mapping <span id="mapGame" style="color:var(--cyan)"></span></div>
+        <div class="kmgrid" id="kmGrid"></div>
+        <div style="margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);line-height:1.7">
+          NOTATION NUMPAD — les directions suivent le pavé numérique vu côté joueur tourné vers la droite :
+          <span class="np-ref"><i>7</i><i>8</i><i>9</i><i>4</i><i>5</i><i>6</i><i>1</i><i>2</i><i>3</i></span>
+          ex : <b style="color:var(--ink)">236</b> = quart de cercle avant, <b style="color:var(--ink)">623</b> = dragon punch (Z).
+        </div>
+        <div style="margin-top:16px;display:flex;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)">
+          <span>CHARGE HOLD</span>
+          <input type="range" id="chargeSlider" min="200" max="1000" step="50" value="500" style="flex:1;accent-color:var(--gold);cursor:pointer">
+          <span id="chargeVal" style="color:var(--gold);min-width:48px;text-align:right">500ms</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Notations communautaires (Dustloop / SuperCombo). Les combos évoluent à chaque patch — vérifie la version de ton jeu.<br>
+    Moteur de détection : buffer d'inputs horodaté · fenêtre de tolérance réglable · clavier + manette (Gamepad API).
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   COMBO DATABASE
+   Notation numpad universelle pour la 2D.
+   step = { dir:'236'|null, btn:'P'|'HS'|... |null, label:'...' }
+   Un step peut être direction seule, bouton seul, ou direction+bouton (motion attack).
+   ============================================================ */
+
+const DB = {
+  sf6: {
+    name:"Street Fighter 6",
+    buttons:{ LP:'q', MP:'w', HP:'e', LK:'a', MK:'s', HK:'d', DI:'r', DRIVE:'f' },
+    btnLabels:{ LP:'Light P', MP:'Med P', HP:'Heavy P', LK:'Light K', MK:'Med K', HK:'Heavy K' },
+    combos:[
+      {char:"Ryu", name:"BnB confirm", diff:1, dmg:"~2200", steps:[
+        {btn:'MP',label:'cr.MP'},{btn:'MP',label:'st.MP'},{dir:'236',btn:'HP',label:'236HP Hadoken'}
+      ]},
+      {char:"Ryu", name:"Drive Rush punish", diff:2, dmg:"~3500", steps:[
+        {dir:'66',label:'Drive Rush'},{btn:'HP',label:'cr.HP'},{dir:'623',btn:'HP',label:'623HP Shoryuken'}
+      ]},
+      {char:"Ken", name:"Target into DP", diff:2, dmg:"~3100", steps:[
+        {btn:'MP',label:'st.MP'},{btn:'HP',label:'~HP target'},{dir:'623',btn:'MP',label:'623MP DP'}
+      ]},
+      {char:"Chun-Li", name:"Legs loop", diff:3, dmg:"~3800", steps:[
+        {btn:'HK',label:'st.HK'},{dir:'236',btn:'HK',label:'236HK Legs'},{btn:'HK',label:'~HK rapid'},{dir:'236',btn:'HK',label:'HK OD Legs'}
+      ]},
+      {char:"Cammy", name:"Spiral combo", diff:2, dmg:"~3400", steps:[
+        {btn:'MP',label:'cr.MP'},{btn:'MK',label:'st.MK'},{dir:'421',btn:'HK',label:'421HK Spiral'}
+      ]},
+      {char:"Guile", name:"Charge boom flash", diff:3, dmg:"~3000", steps:[
+        {dir:'4',label:'hold back',hold:true},{dir:'6',btn:'HP',label:'Sonic Boom'},{dir:'2',label:'hold down',hold:true},{dir:'8',btn:'HK',label:'Flash Kick'}
+      ]},
+    ]
+  },
+
+  sf2: {
+    name:"Street Fighter II",
+    buttons:{ LP:'q', MP:'w', HP:'e', LK:'a', MK:'s', HK:'d' },
+    btnLabels:{ LP:'Jab', MP:'Strong', HP:'Fierce', LK:'Short', MK:'Forward', HK:'Roundhouse' },
+    combos:[
+      {char:"Ryu", name:"Classic 2-hit", diff:1, dmg:"—", steps:[
+        {btn:'HK',label:'j.HK'},{btn:'HP',label:'cr.HP'},{dir:'236',btn:'HP',label:'Hadoken'}
+      ]},
+      {char:"Ken", name:"Crouch into DP", diff:2, dmg:"—", steps:[
+        {btn:'MK',label:'cr.MK'},{dir:'623',btn:'HP',label:'Shoryuken'}
+      ]},
+      {char:"Guile", name:"Charge punish", diff:2, dmg:"—", steps:[
+        {dir:'1',label:'charge db',hold:true},{dir:'9',btn:'HK',label:'Flash Kick'}
+      ]},
+    ]
+  },
+
+  ggst: {
+    name:"Guilty Gear Strive",
+    buttons:{ P:'q', K:'w', S:'e', HS:'r', D:'t' },
+    btnLabels:{ P:'Punch', K:'Kick', S:'Slash', HS:'Heavy Slash', D:'Dust' },
+    combos:[
+      {char:"Sol Badguy", name:"BnB Gunflame", diff:1, dmg:"~120", steps:[
+        {btn:'S',label:'c.S'},{btn:'HS',label:'f.S→HS'},{dir:'236',btn:'HS',label:'236HS Bandit'}
+      ]},
+      {char:"Sol Badguy", name:"Volcanic Viper end", diff:2, dmg:"~160", steps:[
+        {btn:'S',label:'c.S'},{btn:'HS',label:'5HS'},{dir:'623',btn:'S',label:'623S VV'}
+      ]},
+      {char:"Ky Kiske", name:"Stun Edge route", diff:1, dmg:"~130", steps:[
+        {btn:'S',label:'c.S'},{btn:'HS',label:'5HS'},{dir:'236',btn:'S',label:'236S Stun Edge'}
+      ]},
+      {char:"May", name:"Dolphin loop", diff:2, dmg:"~170", steps:[
+        {btn:'S',label:'c.S'},{btn:'HS',label:'5HS'},{dir:'632146',btn:'HS',label:'Dolphin (HCB→F)'}
+      ]},
+      {char:"Chipp", name:"Rekka pressure", diff:3, dmg:"~150", steps:[
+        {btn:'P',label:'5P'},{btn:'K',label:'5K'},{btn:'S',label:'c.S'},{dir:'236',btn:'K',label:'236K Rekka'},{dir:'236',btn:'K',label:'follow-up'}
+      ]},
+    ]
+  },
+
+  kof15: {
+    name:"King of Fighters XV",
+    buttons:{ A:'q', B:'w', C:'e', D:'r' },
+    btnLabels:{ A:'Light P', B:'Light K', C:'Heavy P', D:'Heavy K' },
+    combos:[
+      {char:"Kyo", name:"Rekka chain", diff:2, dmg:"~280", steps:[
+        {btn:'C',label:'cl.C'},{dir:'236',btn:'C',label:'236C'},{dir:'236',btn:'A',label:'~A'},{dir:'214',btn:'C',label:'214C finish'}
+      ]},
+      {char:"Terry", name:"Power combo", diff:2, dmg:"~300", steps:[
+        {btn:'C',label:'cl.C'},{dir:'236',btn:'C',label:'Power Wave'},{dir:'623',btn:'C',label:'Burn Knuckle DP'}
+      ]},
+      {char:"Iori", name:"Rekka rush", diff:3, dmg:"~320", steps:[
+        {btn:'C',label:'cl.C'},{dir:'214',btn:'A',label:'214A'},{dir:'214',btn:'A',label:'~A'},{dir:'214',btn:'A',label:'~A'}
+      ]},
+      {char:"Leona", name:"Charge BnB", diff:2, dmg:"~270", steps:[
+        {dir:'2',label:'charge d',hold:true},{dir:'8',btn:'D',label:'Moon Slasher'},{dir:'46',btn:'C',label:'46C Slash'}
+      ]},
+    ]
+  },
+
+  tekken8: {
+    name:"Tekken 8",
+    note:"Notation Tekken : 1=jab G, 2=jab D, 3=kick G, 4=kick D · f/b/u/d directions",
+    buttons:{ '1':'q', '2':'w', '3':'a', '4':'s' },
+    btnLabels:{ '1':'Left Punch', '2':'Right Punch', '3':'Left Kick', '4':'Right Kick' },
+    tekken:true,
+    combos:[
+      {char:"Kazuya", name:"Electric starter", diff:3, dmg:"—", steps:[
+        {dir:'f',label:'f'},{dir:'n',label:'n'},{dir:'d',label:'d'},{dir:'df',btn:'2',label:'EWGF'}
+      ]},
+      {char:"Jin", name:"Magic 4 combo", diff:2, dmg:"—", steps:[
+        {btn:'4',label:'4 (high kick)'},{dir:'f',btn:'4',label:'f+4'},{dir:'b',btn:'3',label:'b+3'}
+      ]},
+      {char:"Paul", name:"Deathfist setup", diff:1, dmg:"—", steps:[
+        {btn:'2',label:'2 jab'},{dir:'qcf',btn:'2',label:'qcf+2 Deathfist'}
+      ]},
+      {char:"King", name:"Jaguar string", diff:2, dmg:"—", steps:[
+        {dir:'f',btn:'2',label:'f+2'},{btn:'1',label:'1'},{dir:'df',btn:'2',label:'df+2 launch'}
+      ]},
+    ]
+  },
+
+  mk1: {
+    name:"Mortal Kombat 1",
+    buttons:{ FP:'q', BP:'w', FK:'a', BK:'s' },
+    btnLabels:{ FP:'Front Punch', BP:'Back Punch', FK:'Front Kick', BK:'Back Kick' },
+    combos:[
+      {char:"Scorpion", name:"Spear combo", diff:1, dmg:"~25%", steps:[
+        {btn:'FP',label:'1'},{btn:'FP',label:'1,1'},{dir:'214',btn:'FP',label:'Spear (B,F)'}
+      ]},
+      {char:"Sub-Zero", name:"Ice klone", diff:2, dmg:"~28%", steps:[
+        {btn:'FP',label:'1'},{btn:'BP',label:'2'},{dir:'236',btn:'FK',label:'Ice Ball'}
+      ]},
+      {char:"Liu Kang", name:"Bicycle string", diff:2, dmg:"~30%", steps:[
+        {btn:'BK',label:'4'},{dir:'214',btn:'BK',label:'Bicycle Kick'},{dir:'236',btn:'FP',label:'Fireball'}
+      ]},
+    ]
+  },
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let curGameKey = 'sf6';
+let curCombo = null;
+let active = false;        // training in progress
+let stepIdx = 0;           // which step we're waiting for
+let cleared = new Set();   // "game|char|name" of cleared combos
+let totalCleared = 0;
+
+/* input buffer for motion detection */
+let dirBuffer = [];        // {dir, t}
+const DIR_WINDOW = 700;    // ms allowed to complete a motion
+let heldDirs = new Set();  // currently held directions (keyboard)
+let lastNumpad = 5;        // neutral
+
+/* keyboard direction keys -> we compute numpad from arrows/WASD-ish.
+   Using arrow keys + IJKL fallback. We'll use arrows for direction. */
+const DIRKEYS = {
+  'ArrowUp':'u','ArrowDown':'d','ArrowLeft':'b','ArrowRight':'f'
+};
+
+/* charge hold tracking */
+const dirKeyDownTime = {}; // 'u'|'d'|'b'|'f' -> timestamp when key went down
+let chargeHoldMs = 500;    // ms to hold for a charge input
+
+/* ============================================================
+   NUMPAD / MOTION ENGINE
+   We track which directional keys are held, convert to a numpad digit,
+   and record transitions. Motions like 236 are matched against the
+   recent sequence of numpad digits within DIR_WINDOW.
+   ============================================================ */
+function computeNumpad(){
+  let up=heldDirs.has('u'), down=heldDirs.has('d'), back=heldDirs.has('b'), fwd=heldDirs.has('f');
+  if(up&&back) return 7; if(up&&fwd) return 9; if(up) return 8;
+  if(down&&back) return 1; if(down&&fwd) return 3; if(down) return 2;
+  if(back) return 4; if(fwd) return 6;
+  return 5;
+}
+function pushDir(){
+  const n = computeNumpad();
+  if(n!==lastNumpad){
+    const t = performance.now();
+    dirBuffer.push({n, t});
+    if(dirBuffer.length>30) dirBuffer.shift();
+    lastNumpad = n;
+    if(n!==5) addHistory(String(n),'dir');
+  }
+}
+
+/* Check if a motion string (e.g. "236","623","632146","qcf","f","df") was completed
+   ending at "now". Returns true/false. */
+function motionMatched(motion){
+  const now = performance.now();
+  // recent numpad digits within window
+  const recent = dirBuffer.filter(d=>now-d.t<=DIR_WINDOW).map(d=>d.n);
+  // collapse consecutive dupes
+  const seq=[]; for(const n of recent){ if(seq[seq.length-1]!==n) seq.push(n); }
+
+  // Tekken shorthand -> numpad-ish handling
+  const TEKKEN_MAP = { 'qcf':'236','qcb':'214','f':'6','b':'4','u':'8','d':'2','df':'3','db':'1','uf':'9','ub':'7','n':'5' };
+  let m = motion;
+  if(TEKKEN_MAP[motion]!==undefined) m = TEKKEN_MAP[motion];
+
+  // Single-direction motions: just need current numpad to equal it (or recent)
+  if(m.length===1){
+    const want = parseInt(m,10);
+    return seq.includes(want) || computeNumpad()===want;
+  }
+  // multi-digit: the wanted digits must appear in order as a subsequence at the tail
+  const want = m.split('').map(Number);
+  // try to find want as ordered subsequence ending near the tail
+  let wi = want.length-1;
+  for(let i=seq.length-1;i>=0 && wi>=0;i--){
+    if(seq[i]===want[wi]) wi--;
+  }
+  return wi<0;
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function glyphForDir(dir){
+  const map={ '236':'↓↘→','214':'↓↙←','623':'→↓↘','421':'←↓↙','632146':'↘↓↙←→','46':'←→',
+    '6':'→','4':'←','2':'↓','8':'↑','1':'↙','3':'↘','7':'↖','9':'↗','66':'→→',
+    'f':'→','b':'←','u':'↑','d':'↓','df':'↘','db':'↙','uf':'↗','ub':'↖','n':'·',
+    'qcf':'↓↘→','qcb':'↓↙←' };
+  return map[dir]||dir;
+}
+
+function buildGameTabs(){
+  const c=document.getElementById('games'); c.innerHTML='';
+  Object.entries(DB).forEach(([k,g])=>{
+    const b=document.createElement('div');
+    b.className='game-tab'+(k===curGameKey?' active':'');
+    b.textContent=g.name;
+    b.onclick=()=>{ curGameKey=k; buildGameTabs(); buildList(); clearStage(); buildKeymap(); };
+    c.appendChild(b);
+  });
+}
+
+function comboKey(g,combo){ return g+'|'+combo.char+'|'+combo.name; }
+
+function buildList(){
+  const g=DB[curGameKey];
+  document.getElementById('listTitle').textContent=g.name.toUpperCase();
+  document.getElementById('listCount').textContent=g.combos.length;
+  const list=document.getElementById('comboList'); list.innerHTML='';
+  g.combos.forEach((combo,i)=>{
+    const it=document.createElement('div');
+    const ck=comboKey(curGameKey,combo);
+    it.className='combo-item'+(cleared.has(ck)?' cleared':'');
+    it.innerHTML=`
+      <div class="combo-char">${combo.char}</div>
+      <div class="combo-name">${combo.name}</div>
+      <div class="combo-meta">
+        <span class="chip diff${combo.diff}">${['','EASY','MED','HARD'][combo.diff]}</span>
+        <span class="chip dmg">${combo.dmg}</span>
+        <span class="chip" style="background:var(--panel2);color:var(--dim)">${combo.steps.length} STEPS</span>
+      </div>
+      <div class="done">✔</div>`;
+    it.onclick=()=>{ selectCombo(combo,it); };
+    list.appendChild(it);
+  });
+}
+
+function selectCombo(combo,el){
+  document.querySelectorAll('.combo-item').forEach(x=>x.classList.remove('sel'));
+  if(el) el.classList.add('sel');
+  curCombo=combo; active=false; stepIdx=0;
+  const g=DB[curGameKey];
+  document.getElementById('curChar').textContent=combo.char;
+  document.getElementById('curName').textContent=combo.name+' · '+combo.dmg+' dmg';
+  document.getElementById('curGame').textContent=g.name;
+  renderNotation();
+  document.getElementById('totN').textContent=combo.steps.length;
+  document.getElementById('hitN').textContent=0;
+  setBig('READY','idle','Clique Démarrer puis exécute le combo');
+}
+
+function renderNotation(){
+  const n=document.getElementById('notation'); n.innerHTML='';
+  if(!curCombo){ n.innerHTML='<span style="color:var(--dim);font-family:monospace">— select a combo —</span>'; return;}
+  curCombo.steps.forEach((s,i)=>{
+    if(i>0){ const sep=document.createElement('span'); sep.className='sep'; sep.textContent='›'; n.appendChild(sep); }
+    const t=document.createElement('div'); t.className='token'; t.dataset.idx=i;
+    let glyph='';
+    if(s.dir && s.btn) glyph=glyphForDir(s.dir)+' +'+s.btn;
+    else if(s.dir) glyph=glyphForDir(s.dir);
+    else glyph=s.btn;
+    t.innerHTML=`<div class="glyph" style="font-size:${glyph.length>4?'14px':'20px'}">${glyph}</div><div class="lbl">${s.label||''}</div>${s.hold?'<div class="charge-bar-wrap"><div class="charge-bar"></div></div>':''}`;
+    n.appendChild(t);
+  });
+  highlightStep();
+}
+
+function highlightStep(){
+  document.querySelectorAll('.token').forEach((t,i)=>{
+    t.classList.remove('cur','hit');
+    if(i<stepIdx) t.classList.add('hit');
+    else if(i===stepIdx && active) t.classList.add('cur');
+  });
+}
+
+function setBig(txt,cls,hint){
+  const b=document.getElementById('bigText');
+  b.textContent=txt; b.className='big '+cls;
+  if(hint!==undefined) document.getElementById('hintText').textContent=hint;
+}
+
+function clearStage(){
+  curCombo=null; active=false; stepIdx=0;
+  document.getElementById('curChar').textContent='—';
+  document.getElementById('curName').textContent='Sélectionne un combo à gauche';
+  document.getElementById('curGame').textContent=DB[curGameKey].name;
+  renderNotation();
+  document.getElementById('totN').textContent=0;
+  document.getElementById('hitN').textContent=0;
+  setBig('READY','idle','Choisis un combo puis clique Démarrer');
+}
+
+function buildKeymap(){
+  const g=DB[curGameKey];
+  document.getElementById('mapGame').textContent='· '+g.name;
+  const grid=document.getElementById('kmGrid'); grid.innerHTML='';
+  // directions
+  const dirs=[['↑','ArrowUp'],['↓','ArrowDown'],['←','ArrowLeft'],['→','ArrowRight']];
+  dirs.forEach(([sym,_])=>{
+    const d=document.createElement('div'); d.className='km';
+    d.innerHTML=`<kbd>${sym}</kbd><span>=</span><b>direction</b>`; grid.appendChild(d);
+  });
+  Object.entries(g.buttons).forEach(([btn,key])=>{
+    const lbl=(g.btnLabels&&g.btnLabels[btn])||btn;
+    const d=document.createElement('div'); d.className='km';
+    d.innerHTML=`<kbd>${key.toUpperCase()}</kbd><span>=</span><b>${btn}</b> <span style="font-size:10px">${lbl}</span>`;
+    grid.appendChild(d);
+  });
+}
+
+/* ============================================================
+   INPUT HISTORY FEED
+   ============================================================ */
+let histTimer=null;
+function addHistory(glyph,type){
+  const row=document.getElementById('histRow');
+  const el=document.createElement('div');
+  el.className='hist-glyph '+(type==='dir'?'g-dir':'g-btn');
+  el.textContent=glyph;
+  row.appendChild(el);
+  while(row.children.length>22) row.removeChild(row.firstChild);
+}
+
+/* ============================================================
+   BUTTON PRESS HANDLING + STEP MATCHING
+   ============================================================ */
+function pressButton(btn){
+  addHistory(btn,'btn');
+  if(active) tryAdvance(btn);
+}
+
+function tryAdvance(pressedBtn){
+  if(!curCombo) return;
+  const step=curCombo.steps[stepIdx];
+  let ok=false, wrongBtn=false;
+
+  if(step.dir && step.btn){
+    ok = (step.btn===pressedBtn) && motionMatched(step.dir);
+    if(step.btn!==pressedBtn) wrongBtn=true;
+  } else if(step.btn && !step.dir){
+    ok = (step.btn===pressedBtn);
+    if(!ok) wrongBtn=true;
+  }
+  // (direction-only steps handled in onDirChange)
+
+  if(ok){ advanceStep(); }
+  else if(wrongBtn){ flashFail(); }
+}
+
+/* Map numpad digit to direction keys needed for charge detection */
+function getChargeHeldMs(numpadDir){
+  const map={'1':['d','b'],'2':['d'],'3':['d','f'],'4':['b'],'6':['f'],'7':['u','b'],'8':['u'],'9':['u','f']};
+  const keys=map[String(numpadDir)];
+  if(!keys) return 0;
+  const now=performance.now();
+  const times=keys.map(k=>dirKeyDownTime[k]?now-dirKeyDownTime[k]:0);
+  return Math.min(...times);
+}
+
+/* Called every RAF frame to advance charge steps and refresh the bar */
+function tickCharge(){
+  if(!active||!curCombo) return;
+  const step=curCombo.steps[stepIdx];
+  if(step&&step.dir&&!step.btn&&step.hold){
+    const pct=Math.min(100,(getChargeHeldMs(step.dir)/chargeHoldMs)*100);
+    const bar=document.querySelector('.token.cur .charge-bar');
+    if(bar) bar.style.width=pct+'%';
+    if(pct>=100) advanceStep();
+  }
+}
+
+/* direction-only steps: charge steps handled by RAF, others on direction change */
+function checkDirOnlyStep(){
+  if(!active||!curCombo) return;
+  const step=curCombo.steps[stepIdx];
+  if(step.dir&&!step.btn&&!step.hold){
+    if(motionMatched(step.dir)) advanceStep();
+  }
+}
+
+function advanceStep(){
+  stepIdx++;
+  document.getElementById('hitN').textContent=stepIdx;
+  highlightStep();
+  if(stepIdx>=curCombo.steps.length){
+    finishCombo();
+  } else {
+    setBig('HIT '+stepIdx,'go','Continue → '+(curCombo.steps[stepIdx].label||''));
+  }
+}
+
+function finishCombo(){
+  active=false;
+  setBig('COMBO!','win','Combo réussi ✔ — bien joué');
+  doFlash('win');
+  const ck=comboKey(curGameKey,curCombo);
+  if(!cleared.has(ck)){
+    cleared.add(ck); totalCleared++;
+    document.getElementById('clearedTxt').textContent='CLEARED: '+totalCleared;
+    saveProgress();
+  }
+  buildList();
+  // re-select visually
+  setTimeout(()=>{ if(curCombo) document.getElementById('hitN').textContent=curCombo.steps.length; },10);
+}
+
+function flashFail(){
+  doFlash('fail');
+  setBig('MISS!','fail','Mauvais input — recommence');
+  active=false; stepIdx=0;
+  document.getElementById('hitN').textContent=0;
+  highlightStep();
+  setTimeout(()=>{
+    if(!active && curCombo){
+      active=true; stepIdx=0; dirBuffer=[]; lastNumpad=5;
+      highlightStep();
+      setBig('GO!','go','Exécute → '+(curCombo.steps[0].label||''));
+    }
+  }, 900);
+}
+function doFlash(type){
+  const f=document.getElementById('flash');
+  f.className='flash '+type;
+  setTimeout(()=>{f.className='flash';},500);
+}
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+document.getElementById('startBtn').onclick=()=>{
+  if(!curCombo){ setBig('PICK ONE','idle','← Sélectionne d\'abord un combo'); return; }
+  active=true; stepIdx=0; dirBuffer=[]; lastNumpad=5;
+  document.getElementById('hitN').textContent=0;
+  highlightStep();
+  setBig('GO!','go','Exécute → '+(curCombo.steps[0].label||''));
+};
+document.getElementById('resetBtn').onclick=()=>{
+  if(!curCombo) return;
+  active=false; stepIdx=0; document.getElementById('hitN').textContent=0;
+  highlightStep(); setBig('READY','idle','Clique Démarrer pour réessayer');
+};
+
+/* ============================================================
+   KEYBOARD
+   ============================================================ */
+window.addEventListener('keydown',e=>{
+  if(DIRKEYS[e.key]!==undefined){
+    e.preventDefault();
+    const d=DIRKEYS[e.key];
+    if(!heldDirs.has(d)){ heldDirs.add(d); dirKeyDownTime[d]=performance.now(); pushDir(); checkDirOnlyStep(); }
+    return;
+  }
+  if(e.key===' '||e.key==='Enter'){ e.preventDefault(); document.getElementById('startBtn').click(); return; }
+  if(e.key==='Escape'){ e.preventDefault(); document.getElementById('resetBtn').click(); return; }
+  if(e.repeat) return;
+  const g=DB[curGameKey];
+  const key=e.key.toLowerCase();
+  for(const [btn,k] of Object.entries(g.buttons)){
+    if(k===key){ pressButton(btn); return; }
+  }
+});
+window.addEventListener('keyup',e=>{
+  if(DIRKEYS[e.key]!==undefined){ const d=DIRKEYS[e.key]; heldDirs.delete(d); delete dirKeyDownTime[d]; pushDir(); }
+});
+
+/* ============================================================
+   GAMEPAD
+   ============================================================ */
+let gpIndex=null, gpPrevBtn=[];
+window.addEventListener('gamepadconnected',e=>{
+  gpIndex=e.gamepad.index;
+  document.getElementById('padDot').classList.add('on');
+  document.getElementById('padTxt').textContent='GAMEPAD: '+e.gamepad.id.slice(0,22).toUpperCase();
+});
+window.addEventListener('gamepaddisconnected',()=>{
+  gpIndex=null;
+  document.getElementById('padDot').classList.remove('on');
+  document.getElementById('padTxt').textContent='NO GAMEPAD — USE KEYBOARD';
+});
+function pollGamepad(){
+  if(gpIndex!==null){
+    const gp=navigator.getGamepads()[gpIndex];
+    if(gp){
+      // dpad + left stick -> directions
+      const ax0=gp.axes[0]||0, ax1=gp.axes[1]||0;
+      const dz=0.5;
+      const dpadUp=gp.buttons[12]&&gp.buttons[12].pressed;
+      const dpadDown=gp.buttons[13]&&gp.buttons[13].pressed;
+      const dpadLeft=gp.buttons[14]&&gp.buttons[14].pressed;
+      const dpadRight=gp.buttons[15]&&gp.buttons[15].pressed;
+      const up=dpadUp||ax1<-dz, down=dpadDown||ax1>dz, left=dpadLeft||ax0<-dz, right=dpadRight||ax0>dz;
+      setHeld('u',up); setHeld('d',down); setHeld('b',left); setHeld('f',right);
+
+      // face/shoulder buttons -> map to current game's buttons in order
+      const g=DB[curGameKey];
+      const btnNames=Object.keys(g.buttons);
+      // standard layout indices: 0 A,1 B,2 X,3 Y,4 LB,5 RB,6 LT,7 RT
+      const order=[2,3,5,0,1,4,6,7]; // X Y RB A B LB LT RT -> feels punch-row/kick-row-ish
+      for(let i=0;i<btnNames.length && i<order.length;i++){
+        const bi=order[i]; const pressed=gp.buttons[bi]&&gp.buttons[bi].pressed;
+        if(pressed && !gpPrevBtn[bi]){ pressButton(btnNames[i]); }
+        gpPrevBtn[bi]=pressed;
+      }
+    }
+  }
+  tickCharge();
+  requestAnimationFrame(pollGamepad);
+}
+let _heldChanged=false;
+function setHeld(d,on){
+  const had=heldDirs.has(d);
+  if(on&&!had){heldDirs.add(d);dirKeyDownTime[d]=performance.now();_heldChanged=true;}
+  if(!on&&had){heldDirs.delete(d);delete dirKeyDownTime[d];_heldChanged=true;}
+  if(_heldChanged){ pushDir(); checkDirOnlyStep(); _heldChanged=false; }
+}
+requestAnimationFrame(pollGamepad);
+
+/* ============================================================
+   PERSISTENCE (cross-session)
+   ============================================================ */
+function saveProgress(){
+  try{ localStorage.setItem('frame_cleared', JSON.stringify([...cleared])); }catch(err){}
+}
+function loadProgress(){
+  try{
+    const r=localStorage.getItem('frame_cleared');
+    if(r){ cleared=new Set(JSON.parse(r)); totalCleared=cleared.size;
+      document.getElementById('clearedTxt').textContent='CLEARED: '+totalCleared; }
+  }catch(err){}
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init(){
+  loadProgress();
+  buildGameTabs(); buildList(); buildKeymap(); clearStage();
+  const slider=document.getElementById('chargeSlider');
+  const chargeValEl=document.getElementById('chargeVal');
+  slider.oninput=()=>{ chargeHoldMs=parseInt(slider.value,10); chargeValEl.textContent=chargeHoldMs+'ms'; };
+})();
+</script>
+</body>
+</html>
