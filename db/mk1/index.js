@@ -1,6 +1,18 @@
-import scorpion from './scorpion.js';
-import subZero  from './sub-zero.js';
-import liuKang  from './liu-kang.js';
+import scorpion   from './scorpion.js';
+import subZero    from './sub-zero.js';
+import liuKang    from './liu-kang.js';
+import johnnyCage from './johnny-cage.js';
+import sonya      from './sonya.js';
+import kitana     from './kitana.js';
+import mileena    from './mileena.js';
+import kungLao    from './kung-lao.js';
+import raiden     from './raiden.js';
+import jax        from './jax.js';
+import smoke      from './smoke.js';
+import reptile    from './reptile.js';
+import baraka     from './baraka.js';
+import kenshi     from './kenshi.js';
+import geras      from './geras.js';
 
 export default {
   name: "Mortal Kombat 1",
@@ -12,5 +24,21 @@ export default {
     FK: {bg:'#1c6a40',fg:'#7affc8',short:'FK'},
     BK: {bg:'#7a6a1c',fg:'#ffee7a',short:'BK'},
   },
-  combos: [...scorpion, ...subZero, ...liuKang],
+  combos: [
+    ...scorpion,
+    ...subZero,
+    ...liuKang,
+    ...johnnyCage,
+    ...sonya,
+    ...kitana,
+    ...mileena,
+    ...kungLao,
+    ...raiden,
+    ...jax,
+    ...smoke,
+    ...reptile,
+    ...baraka,
+    ...kenshi,
+    ...geras,
+  ],
 };

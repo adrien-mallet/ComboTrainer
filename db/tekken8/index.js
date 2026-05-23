@@ -1,7 +1,17 @@
-import kazuya from './kazuya.js';
-import jin    from './jin.js';
-import paul   from './paul.js';
-import king   from './king.js';
+import kazuya     from './kazuya.js';
+import jin        from './jin.js';
+import paul       from './paul.js';
+import king       from './king.js';
+import nina       from './nina.js';
+import law        from './law.js';
+import yoshimitsu from './yoshimitsu.js';
+import hwoarang   from './hwoarang.js';
+import xiaoyu     from './xiaoyu.js';
+import bryan      from './bryan.js';
+import heihachi   from './heihachi.js';
+import lili       from './lili.js';
+import asuka      from './asuka.js';
+import lars       from './lars.js';
 
 export default {
   name: "Tekken 8",
@@ -15,5 +25,10 @@ export default {
     '4': {bg:'#6a3a1c',fg:'#ffaa7a',short:'④'},
   },
   tekken: true,
-  combos: [...kazuya, ...jin, ...paul, ...king],
+  combos: [
+    ...kazuya, ...jin, ...paul, ...king,
+    ...nina, ...law, ...yoshimitsu, ...hwoarang,
+    ...xiaoyu, ...bryan, ...heihachi, ...lili,
+    ...asuka, ...lars,
+  ],
 };

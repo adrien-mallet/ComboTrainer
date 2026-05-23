@@ -1,8 +1,22 @@
-import ryu    from './ryu.js';
-import ken    from './ken.js';
-import chunLi from './chun-li.js';
-import cammy  from './cammy.js';
-import guile  from './guile.js';
+import ryu     from './ryu.js';
+import ken     from './ken.js';
+import chunLi  from './chun-li.js';
+import cammy   from './cammy.js';
+import guile   from './guile.js';
+import luke    from './luke.js';
+import jamie   from './jamie.js';
+import kimberly from './kimberly.js';
+import juri    from './juri.js';
+import deeJay  from './dee-jay.js';
+import marisa  from './marisa.js';
+import lily    from './lily.js';
+import blanka  from './blanka.js';
+import dhalsim from './dhalsim.js';
+import rashid  from './rashid.js';
+import akuma   from './akuma.js';
+import ed      from './ed.js';
+import jp      from './jp.js';
+import mBison  from './m-bison.js';
 
 export default {
   name: "Street Fighter 6",
@@ -18,5 +32,10 @@ export default {
     DI:    {bg:'#1c5a5a',fg:'#80ffee',short:'DI'},
     DRIVE: {bg:'#2a5a1c',fg:'#aaff80',short:'DR'},
   },
-  combos: [...ryu, ...ken, ...chunLi, ...cammy, ...guile],
+  combos: [
+    ...ryu, ...ken, ...chunLi, ...cammy, ...guile,
+    ...luke, ...jamie, ...kimberly, ...juri, ...deeJay,
+    ...marisa, ...lily, ...blanka, ...dhalsim, ...rashid,
+    ...akuma, ...ed, ...jp, ...mBison,
+  ],
 };

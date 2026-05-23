@@ -1,6 +1,15 @@
-import ryu   from './ryu.js';
-import ken   from './ken.js';
-import guile from './guile.js';
+import ryu    from './ryu.js';
+import ken    from './ken.js';
+import guile  from './guile.js';
+import chunLi from './chun-li.js';
+import blanka from './blanka.js';
+import dhalsim from './dhalsim.js';
+import eHonda  from './e-honda.js';
+import zangief from './zangief.js';
+import balrog  from './balrog.js';
+import vega    from './vega.js';
+import sagat   from './sagat.js';
+import mBison  from './m-bison.js';
 
 export default {
   name: "Street Fighter II",
@@ -14,5 +23,10 @@ export default {
     MK: {bg:'#5a4a1c',fg:'#ffe080',short:'MK'},
     HK: {bg:'#44186a',fg:'#d480ff',short:'HK'},
   },
-  combos: [...ryu, ...ken, ...guile],
+  combos: [
+    ...ryu, ...ken, ...guile,
+    ...chunLi, ...blanka, ...dhalsim,
+    ...eHonda, ...zangief, ...balrog,
+    ...vega, ...sagat, ...mBison,
+  ],
 };
