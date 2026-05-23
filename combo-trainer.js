@@ -12,6 +12,7 @@ let totalCleared = 0;
 
 /* combo list accordion state */
 let expandedChars = new Set();
+let charFilter = '';
 
 /* input buffer for motion detection */
 let dirBuffer = [];
@@ -91,7 +92,7 @@ function buildGameTabs(){
     const b=document.createElement('div');
     b.className='game-tab'+(k===curGameKey?' active':'');
     b.textContent=g.name;
-    b.onclick=()=>{ curGameKey=k; expandedChars=new Set(); buildGameTabs(); buildList(); clearStage(); buildKeymap(); };
+    b.onclick=()=>{ curGameKey=k; expandedChars=new Set(); charFilter=''; document.getElementById('charSearch').value=''; buildGameTabs(); buildList(); clearStage(); buildKeymap(); };
     c.appendChild(b);
   });
 }
@@ -105,15 +106,25 @@ function buildList(){
   const list=document.getElementById('comboList'); list.innerHTML='';
 
   // group combos by character
-  const groups=[], charIdx={};
+  const allGroups=[], charIdx={};
   g.combos.forEach(combo=>{
-    if(charIdx[combo.char]===undefined){ charIdx[combo.char]=groups.length; groups.push({char:combo.char,combos:[]}); }
-    groups[charIdx[combo.char]].combos.push(combo);
+    if(charIdx[combo.char]===undefined){ charIdx[combo.char]=allGroups.length; allGroups.push({char:combo.char,combos:[]}); }
+    allGroups[charIdx[combo.char]].combos.push(combo);
   });
 
+  const filterLow=charFilter.toLowerCase();
+  const groups=filterLow ? allGroups.filter(gr=>gr.char.toLowerCase().includes(filterLow)) : allGroups;
+
+  if(groups.length===0){
+    const empty=document.createElement('div');
+    empty.style.cssText='padding:20px 16px;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--dim);text-align:center';
+    empty.textContent='Aucun résultat';
+    list.appendChild(empty);
+    return;
+  }
 
   groups.forEach(({char,combos:cs})=>{
-    const isOpen=expandedChars.has(char);
+    const isOpen=filterLow ? true : expandedChars.has(char);
     const clearedN=cs.filter(c=>cleared.has(comboKey(curGameKey,c))).length;
     const allDone=clearedN===cs.length;
 
@@ -502,6 +513,7 @@ function loadProgress(){
 (function init(){
   loadProgress();
   buildGameTabs(); buildList(); buildKeymap(); clearStage();
+  document.getElementById('charSearch').oninput=e=>{ charFilter=e.target.value; buildList(); };
   const slider=document.getElementById('chargeSlider');
   const chargeValEl=document.getElementById('chargeVal');
   slider.oninput=()=>{ chargeHoldMs=parseInt(slider.value,10); chargeValEl.textContent=chargeHoldMs+'ms'; };

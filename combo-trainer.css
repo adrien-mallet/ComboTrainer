@@ -76,6 +76,16 @@ header{
 .combo-list::-webkit-scrollbar{width:8px}
 .combo-list::-webkit-scrollbar-thumb{background:var(--panel2);border-radius:4px}
 
+/* search field */
+.list-search{padding:9px 12px;border-bottom:1px solid var(--line)}
+.list-search input{
+  width:100%;background:var(--bg);border:1px solid var(--line);border-radius:3px;
+  padding:7px 10px;color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:11px;
+  outline:none;transition:.15s;
+}
+.list-search input:focus{border-color:var(--dim)}
+.list-search input::placeholder{color:var(--dim)}
+
 /* character accordion header */
 .char-header{
   display:flex;align-items:center;gap:10px;padding:12px 16px;
